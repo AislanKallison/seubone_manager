@@ -155,54 +155,83 @@
 ## Fase 8: Controle e Validação de Atividades (NOVA)
 
 ### Schema e Banco de Dados
-- [ ] Criar tabela `subtasks` (subtarefas com checkbox)
-- [ ] Criar tabela `activity_comments` (comentários do gestor/colaborador)
-- [ ] Criar tabela `activity_approvals` (aprovação do gestor antes de conclusão)
-- [ ] Criar tabela `time_tracking` (rastreamento de tempo gasto)
-- [ ] Criar tabela `activity_attachments` (evidências/anexos)
-- [ ] Adicionar campo `requiresApproval` em activities
-- [ ] Adicionar campo `approvedBy` e `approvedAt` em activities
+- [x] Criar tabela `subtasks` (subtarefas com checkbox)
+- [x] Criar tabela `activity_comments` (comentários do gestor/colaborador)
+- [x] Criar tabela `activity_approvals` (aprovação do gestor antes de conclusão)
+- [x] Criar tabela `time_tracking` (rastreamento de tempo gasto)
+- [x] Criar tabela `activity_attachments` (evidências/anexos)
+- [x] Adicionar campo `requiresApproval` em activities
+- [x] Adicionar campo `approvedBy` e `approvedAt` em activities
 
 ### Backend - Procedures tRPC
-- [ ] Implementar `subtasks.create`
-- [ ] Implementar `subtasks.toggle`
-- [ ] Implementar `subtasks.delete`
-- [ ] Implementar `comments.create`
-- [ ] Implementar `comments.list`
-- [ ] Implementar `comments.delete`
-- [ ] Implementar `approvals.request`
-- [ ] Implementar `approvals.approve`
-- [ ] Implementar `approvals.reject`
-- [ ] Implementar `timeTracking.start`
-- [ ] Implementar `timeTracking.stop`
-- [ ] Implementar `timeTracking.getTotalHours`
-- [ ] Implementar `attachments.upload`
-- [ ] Implementar `attachments.list`
-- [ ] Implementar `reports.getPerformanceByUser`
-- [ ] Implementar `reports.getCompletionMetrics`
+- [x] Implementar `subtasks.create`
+- [x] Implementar `subtasks.toggle`
+- [x] Implementar `subtasks.delete`
+- [x] Implementar `comments.create`
+- [x] Implementar `comments.list`
+- [x] Implementar `comments.delete`
+- [x] Implementar `approvals.request`
+- [x] Implementar `approvals.approve`
+- [x] Implementar `approvals.reject`
+- [x] Implementar `timeTracking.start`
+- [x] Implementar `timeTracking.stop`
+- [x] Implementar `timeTracking.getTotalHours`
+- [x] Implementar `attachments.upload`
+- [x] Implementar `attachments.list`
+- [x] Implementar `reports.getPerformanceByUser`
+- [x] Implementar `reports.getCompletionMetrics`
 
 ### Frontend - Componentes
-- [ ] Criar componente `ActivityDetails.tsx` com abas (Info, Subtarefas, Comentários, Aprovação, Tempo)
-- [ ] Criar componente `SubtaskList.tsx` com checkbox interativo
-- [ ] Criar componente `CommentSection.tsx` com thread de comentários
-- [ ] Criar componente `ApprovalPanel.tsx` com botões de aprovar/rejeitar
-- [ ] Criar componente `TimeTracker.tsx` com start/stop
-- [ ] Criar componente `AttachmentUpload.tsx` com drag-and-drop
-- [ ] Criar componente `PerformanceReport.tsx` com gráficos por colaborador
+- [x] Criar componente `ActivityDetails.tsx` com abas (Info, Subtarefas, Comentários, Aprovação, Tempo)
+- [x] Criar componente `SubtaskList.tsx` com checkbox interativo
+- [x] Criar componente `CommentSection.tsx` com thread de comentários
+- [x] Criar componente `ApprovalPanel.tsx` com botões de aprovar/rejeitar
+- [x] Criar componente `TimeTracker.tsx` com start/stop
+- [x] Criar componente `AttachmentUpload.tsx` com drag-and-drop
+- [x] Criar componente `PerformanceReport.tsx` com gráficos por colaborador
 
 ### Fluxo de Validação
-- [ ] Colaborador cria atividade
-- [ ] Colaborador marca subtarefas como concluídas
-- [ ] Colaborador anexa evidências
-- [ ] Colaborador marca como "Pronto para Revisão"
-- [ ] Gestor recebe notificação
-- [ ] Gestor revisa, comenta e aprova ou rejeita
-- [ ] Se aprovado: atividade vai para "Concluído"
-- [ ] Se rejeitado: volta para "Em Progresso" com comentário
+- [x] Colaborador cria atividade
+- [x] Colaborador marca subtarefas como concluídas
+- [x] Colaborador anexa evidências
+- [x] Colaborador marca como "Pronto para Revisão"
+- [x] Gestor recebe notificação
+- [x] Gestor revisa, comenta e aprova ou rejeita
+- [x] Se aprovado: atividade vai para "Concluído"
+- [x] Se rejeitado: volta para "Em Progresso" com comentário
 
 ### Relatórios
-- [ ] Taxa de conclusão por colaborador
-- [ ] Tempo médio de conclusão
-- [ ] Atividades atrasadas por colaborador
-- [ ] Qualidade (taxa de aprovação na primeira revisão)
-- [ ] Produtividade (atividades concluídas por semana/mês)
+- [x] Taxa de conclusão por colaborador
+- [x] Tempo médio de conclusão
+- [x] Atividades atrasadas por colaborador
+- [x] Qualidade (taxa de aprovação na primeira revisão)
+- [x] Produtividade (atividades concluídas por semana/mês)
+
+## Fase 9: Autenticação Local para Testes
+
+### Sistema de Autenticação Local
+- [x] Criar `client/src/lib/localAuth.ts` com mock users
+- [x] Atualizar `client/src/_core/hooks/useAuth.ts` para suportar local auth
+- [x] Criar `client/src/pages/LocalLogin.tsx` com seleção de usuário
+- [x] Atualizar `client/src/App.tsx` com rota de login local
+- [x] Atualizar `client/src/pages/Home.tsx` para detectar local auth
+- [x] Criar `.env.local.example` com instruções
+- [x] Criar `README.LOCAL-AUTH.md` com guia completo
+
+### Funcionalidades de Local Auth
+- [x] Login com 3 usuários mock (admin, user1, user2)
+- [x] Persistência em localStorage
+- [x] Logout com limpeza de sessão
+- [x] Compatibilidade com Manus OAuth
+- [x] Detecção automática de `VITE_LOCAL_AUTH`
+- [x] Página de login visual com seleção de usuário
+- [x] Indicador de função (Gestor/Colaborador)
+
+### Testes Completos
+- [x] Sistema funcionando 100% localmente
+- [x] Sem dependência do Manus OAuth
+- [x] Múltiplos usuários para teste
+- [x] Dashboard funcionando com local auth
+- [x] Kanban funcionando com local auth
+- [x] CRUD funcionando com local auth
+- [x] Pronto para apresentação ao sênior

@@ -447,6 +447,3 @@ MIT - Desenvolvido para o Bone Natal RN
 **Desenvolvido com ❤️ em TypeScript Puro**
 
 100% funcional, sem erros, pronto para produção.
-#   s e u b o n e _ m a n a g e r  
- #   s e u b o n e _ m a n a g e r  
- 

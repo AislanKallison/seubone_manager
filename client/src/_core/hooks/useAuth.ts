@@ -1,7 +1,12 @@
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { TRPCClientError } from "@trpc/client";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  isLocalAuthEnabled,
+  getLocalUser,
+  logoutLocal,
+} from "@/lib/localAuth";
 
 type UseAuthOptions = {
   redirectOnUnauthenticated?: boolean;
@@ -13,9 +18,15 @@ export function useAuth(options?: UseAuthOptions) {
     options ?? {};
   const utils = trpc.useUtils();
 
+  // Estado para autenticação local
+  const [localUser, setLocalUser] = useState(() => getLocalUser());
+  const isLocalAuth = isLocalAuthEnabled();
+
+  // Query de autenticação (desativada se usando local auth)
   const meQuery = trpc.auth.me.useQuery(undefined, {
     retry: false,
     refetchOnWindowFocus: false,
+    enabled: !isLocalAuth, // Desativar query se usando local auth
   });
 
   const logoutMutation = trpc.auth.logout.useMutation({
@@ -26,7 +37,14 @@ export function useAuth(options?: UseAuthOptions) {
 
   const logout = useCallback(async () => {
     try {
-      await logoutMutation.mutateAsync();
+      if (isLocalAuth) {
+        // Logout local
+        logoutLocal();
+        setLocalUser(null);
+      } else {
+        // Logout via Manus OAuth
+        await logoutMutation.mutateAsync();
+      }
     } catch (error: unknown) {
       if (
         error instanceof TRPCClientError &&
@@ -39,20 +57,26 @@ export function useAuth(options?: UseAuthOptions) {
       utils.auth.me.setData(undefined, null);
       await utils.auth.me.invalidate();
     }
-  }, [logoutMutation, utils]);
+  }, [logoutMutation, utils, isLocalAuth]);
 
   const state = useMemo(() => {
+    // Usar usuário local se disponível, caso contrário usar do Manus
+    const currentUser = isLocalAuth ? localUser : meQuery.data;
+
     localStorage.setItem(
       "manus-runtime-user-info",
-      JSON.stringify(meQuery.data)
+      JSON.stringify(currentUser)
     );
+
     return {
-      user: meQuery.data ?? null,
-      loading: meQuery.isLoading || logoutMutation.isPending,
-      error: meQuery.error ?? logoutMutation.error ?? null,
-      isAuthenticated: Boolean(meQuery.data),
+      user: currentUser ?? null,
+      loading: isLocalAuth ? false : meQuery.isLoading || logoutMutation.isPending,
+      error: isLocalAuth ? null : meQuery.error ?? logoutMutation.error ?? null,
+      isAuthenticated: Boolean(currentUser),
     };
   }, [
+    isLocalAuth,
+    localUser,
     meQuery.data,
     meQuery.error,
     meQuery.isLoading,
@@ -62,23 +86,28 @@ export function useAuth(options?: UseAuthOptions) {
 
   useEffect(() => {
     if (!redirectOnUnauthenticated) return;
-    if (meQuery.isLoading || logoutMutation.isPending) return;
+    if (state.loading) return;
     if (state.user) return;
     if (typeof window === "undefined") return;
     if (window.location.pathname === redirectPath) return;
 
-    window.location.href = redirectPath
+    window.location.href = redirectPath;
   }, [
     redirectOnUnauthenticated,
     redirectPath,
-    logoutMutation.isPending,
-    meQuery.isLoading,
+    state.loading,
     state.user,
   ]);
 
   return {
     ...state,
-    refresh: () => meQuery.refetch(),
+    refresh: () => {
+      if (!isLocalAuth) {
+        meQuery.refetch();
+      }
+    },
     logout,
+    // Método para atualizar usuário local (útil para testes)
+    setLocalUser: isLocalAuth ? setLocalUser : undefined,
   };
 }

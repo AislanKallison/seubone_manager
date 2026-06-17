@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,27 +8,14 @@ import { ActivityDialog } from "@/components/ActivityDialog";
 import ActivityList from "@/components/ActivityList";
 import { LayoutDashboard, Trello, LogOut, List } from "lucide-react";
 import { getLoginUrl } from "@/const";
-
-interface Activity {
-  id: number;
-  teamId: number;
-  title: string;
-  description: string | null;
-  priority: "baixa" | "média" | "alta";
-  status: "a_fazer" | "em_progresso" | "concluido";
-  assignedToId: number | null;
-  dueDate: Date | null;
-  columnId: number | null;
-  order: number | null;
-  createdBy: number;
-  createdAt: Date;
-  updatedAt: Date;
-}
+import { isLocalAuthEnabled } from "@/lib/localAuth";
+import { useLocation } from "wouter";
 
 export default function Home() {
   const { user, loading, isAuthenticated, logout } = useAuth();
+  const [, setLocation] = useLocation();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
+  const [selectedActivity, setSelectedActivity] = useState<any>(null);
   const [activeTab, setActiveTab] = useState("dashboard");
 
   if (loading) {
@@ -43,6 +30,34 @@ export default function Home() {
   }
 
   if (!isAuthenticated) {
+    // Se local auth está ativado, redirecionar para página de login local
+    if (isLocalAuthEnabled()) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+          <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full mx-4">
+            <div className="text-center mb-8">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                Gestão de Atividades
+              </h1>
+              <p className="text-gray-600">Seu Bone - Bonés Personalizados</p>
+            </div>
+
+            <p className="text-gray-600 mb-6 text-center">
+              Organize seu time com um quadro Kanban intuitivo e rastreie o progresso em tempo real.
+            </p>
+
+            <Button
+              onClick={() => setLocation("/login")}
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
+            >
+              Fazer Login (Modo Teste)
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    // Caso contrário, usar login do Manus
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full mx-4">
@@ -50,7 +65,7 @@ export default function Home() {
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
               Gestão de Atividades
             </h1>
-            <p className="text-gray-600">Bone Natal RN</p>
+            <p className="text-gray-600">Seu Bone - Bonés Personalizados</p>
           </div>
 
           <p className="text-gray-600 mb-6 text-center">
@@ -122,20 +137,12 @@ export default function Home() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="dashboard" className="space-y-8">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">
-                KPIs do Time
-              </h2>
-              <DashboardKPIs />
-            </div>
+          <TabsContent value="dashboard" className="space-y-6">
+            <DashboardKPIs />
           </TabsContent>
 
-          <TabsContent value="kanban" className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900">
-                Quadro Kanban
-              </h2>
+          <TabsContent value="kanban" className="space-y-6">
+            <div className="flex justify-end mb-4">
               <Button
                 onClick={() => {
                   setSelectedActivity(null);
@@ -147,22 +154,19 @@ export default function Home() {
               </Button>
             </div>
             <KanbanBoard
-              onCreateActivity={() => {
-                setSelectedActivity(null);
-                setDialogOpen(true);
-              }}
               onEditActivity={(activity) => {
                 setSelectedActivity(activity);
+                setDialogOpen(true);
+              }}
+              onCreateActivity={() => {
+                setSelectedActivity(null);
                 setDialogOpen(true);
               }}
             />
           </TabsContent>
 
-          <TabsContent value="atividades" className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900">
-                Gerenciamento de Atividades
-              </h2>
+          <TabsContent value="atividades" className="space-y-6">
+            <div className="flex justify-end mb-4">
               <Button
                 onClick={() => {
                   setSelectedActivity(null);
@@ -173,16 +177,24 @@ export default function Home() {
                 + Nova Atividade
               </Button>
             </div>
-            <ActivityList />
+            <ActivityList
+              onActivitySelect={(activity) => {
+                setSelectedActivity(activity);
+                setDialogOpen(true);
+              }}
+            />
           </TabsContent>
         </Tabs>
       </main>
 
-      {/* Activity Dialog */}
       <ActivityDialog
         open={dialogOpen}
         activity={selectedActivity}
         onOpenChange={setDialogOpen}
+        onSave={() => {
+          setDialogOpen(false);
+          setSelectedActivity(null);
+        }}
       />
     </div>
   );
